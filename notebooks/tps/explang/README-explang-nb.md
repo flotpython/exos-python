@@ -12,13 +12,9 @@ language_info:
   name: python
   nbconvert_exporter: python
   pygments_lexer: ipython3
-nbhosting:
-  title: 'TP: langage d''expressions'
+short_title: OOP et langage d'expressions
+title: un langage d'expressions implémenté en OOP
 ---
-
-# un petit langage d'expressions
-
-+++
 
 Licence CC BY-NC-ND, Thierry Parmentelat
 

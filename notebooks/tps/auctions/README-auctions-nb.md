@@ -1,4 +1,5 @@
 ---
+authors: [Daniel Garnier-Moiroux, Thierry Parmentelat]
 jupytext:
   encoding: '# -*- coding: utf-8 -*-'
   main_language: python
@@ -13,8 +14,6 @@ language_info:
   name: python
   nbconvert_exporter: python
   pygments_lexer: ipython3
-nbhosting:
-  title: "TP: ventes aux ench\xE8res"
 ---
 
 # ventes aux enchères

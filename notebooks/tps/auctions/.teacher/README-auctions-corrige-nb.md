@@ -13,8 +13,9 @@ language_info:
   name: python
   nbconvert_exporter: python
   pygments_lexer: ipython3
-nbhosting:
-  title: "TP: ventes aux ench\xE8res"
+authors:
+  - "Daniel Garnier-Moiroux"
+  - "Thierry Parmentelat"
 ---
 
 # ventes aux enchères
