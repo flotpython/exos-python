@@ -14,6 +14,9 @@ language_info:
   pygments_lexer: ipython3
 short_title: full expression lang
 title: "a small expression language: lexer, parser, eval"
+authors:
+  - Aurélien Noce
+  - Thierry Parmentelat
 ---
 
 

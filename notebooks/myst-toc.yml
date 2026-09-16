@@ -56,7 +56,7 @@ project:
       # itertools
       - file: tps/queens/README-queens-nb.md
       # lexer, parser, eval - a small expression language
-      - file: tps/explang2/README-explang2.md
+      - file: tps/explang2/README-explang2-nb.md
       - pattern: tps/*/.teacher/*-corrige-nb.md
         hidden: true
 
@@ -87,7 +87,6 @@ project:
       - pattern: tps/redis/README*-nb.md
       - pattern: tps/motus/README*-nb.md
       - pattern: tps/dobble/README*-nb.md
-      - pattern: tps/*/.teacher/*-corrige-nb.md
         hidden: true
 
     - title: lecture de code

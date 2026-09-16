@@ -1,4 +1,5 @@
 ---
+authors: [Aurélien Noce, Thierry Parmentelat]
 jupytext:
   encoding: '# -*- coding: utf-8 -*-'
   text_representation:
