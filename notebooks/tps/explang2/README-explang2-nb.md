@@ -157,13 +157,6 @@ term   := factor (("*"|"/") factor)*
 factor := int | "(" expr ")"
 ```
 
-```{admonition} the trick
-the "lower" a rule sits in the call stack, the higher its precedence;
-that's why `factor` (which handles parentheses) sits below `term`
-(which handles `*` `/`), which itself sits below `expr` (which handles
-`+` `-`)
-```
-
 * **todo**: write
   ```python
   def parse(tokens):
@@ -181,6 +174,27 @@ that's why `factor` (which handles parentheses) sits below `term`
 
   `parse` itself just calls `expr` and makes sure there are no tokens
   left over
+
+````{admonition} the trick
+
+the traditional way to write this code is to have a 'cascade' of functions calling one another, as illustrated below (go full-width if that helps)
+
+```{image} media/parse-stack-add-first.excalidraw.svg
+```
+
+with another input we'd see this instead:
+
+```{image} media/parse-stack-mul-first.excalidraw.svg
+```
+
+the "lower" a rule sits in the call stack, the higher its precedence;
+that's why `factor` (which handles parentheses) sits below `term`
+(which handles `*` `/`), which itself sits below `expr` (which handles
+`+` `-`)
+
+````
+
+And now it's your turn:
 
 ```{code-cell} ipython3
 def parse(tokens):
