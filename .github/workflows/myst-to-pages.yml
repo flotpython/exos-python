@@ -60,6 +60,11 @@ jobs:
           npm install mystmd thebe-core thebe thebe-lite
       - name: Setup Graphviz
         uses: ts-graphviz/setup-graphviz@v2
+      - name: Add Graphviz neato layout
+        # on Ubuntu 26.04, neato & co are no longer part of the 'graphviz' package
+        run: |
+          sudo apt-get install -y libgvplugin-neato-layout8
+          echo 'graph{a--b}' | neato -Tsvg > /dev/null
       - name: Build HTML Assets
         run: |
           source venv/bin/activate
