@@ -602,11 +602,12 @@ def compute_path_distance(self, path):
 def generate_all_paths(self):
     """
     Generate all paths using the ant colony optimization algorithm.
+    Specifically, each ant will generate its own path starting from a random node.
 
     Returns
     -------
     list
-        A list of tuples, where each tuple holds a path and its total distance.
+        A list of tuples, one per ant, where each tuple holds a path and its total distance.
     """
 ```
 
@@ -629,12 +630,13 @@ Détail de la logique interne
 
 - Tant que toutes les villes ne sont pas visitées
 
-  - Calcule les probabilités de déplacement
-  - Sélectionne la prochaine ville
+  - Calcule les probabilités de déplacement, avec [`compute_move_probabilities()`](#ants-guided-move-probabilities) (étape 5.4)
+  - Sélectionne la prochaine ville, avec [`choose_next_city()`](#ants-guided-next-city) (étape 5.5)
   - Ajoute la ville au chemin
 
 ---
 
+(ants-guided-move-probabilities)=
 ### 5.4 — `compute_move_probabilities()`
 
 ```python
@@ -667,6 +669,7 @@ def compute_move_probabilities(self, path):
 
 ---
 
+(ants-guided-next-city)=
 ### 5.5 — `choose_next_city()`
 
 ```python
@@ -717,7 +720,11 @@ def deposit_pheromones(self, all_paths):
   - ajoute une quantité de phéromones égale à `Q / path_distance`, avec `Q = 100`
   - fait ce dépôt dans les deux sens: la route est la même à l'aller et au retour
 
-**Pourquoi `Q`?** Les distances valent environ 2000 pixels: avec `1 / path_distance`, une fourmi déposerait environ 0.0005, soit cent fois moins que ce qui s'évapore au début (5% de 1.0). Toutes les arêtes s'effaceraient au même rythme et les fourmis n'apprendraient presque rien. La quantité déposée doit être du même ordre de grandeur que la quantité évaporée.
+::::{admonition} Pourquoi `Q`?
+:class: dropdown tip
+
+Les distances valent environ 2000 pixels: avec `1 / path_distance`, une fourmi déposerait environ 0.0005, soit cent fois moins que ce qui s'évapore au début (5% de 1.0). Toutes les arêtes s'effaceraient au même rythme et les fourmis n'apprendraient presque rien. La quantité déposée doit être du même ordre de grandeur que la quantité évaporée.
+::::
 
 ---
 
@@ -736,9 +743,9 @@ def evaporate_pheromones(self):
 
 - Applique l’évaporation sur toute la matrice:
 
-```text
-pheromone[i][j] *= decay
-```
+  ```text
+  pheromone[i][j] *= decay
+  ```
 
 ---
 
@@ -856,11 +863,12 @@ class AntColony:
     def generate_all_paths(self):
         """
         Generate all paths using the ant colony optimization algorithm.
+        Specifically, each ant will generate its own path starting from a random node.
 
         Returns
         -------
         list
-            A list of tuples, where each tuple holds a path and its total distance.
+            A list of tuples, one per ant, where each tuple holds a path and its total distance.
         """
         pass
 
@@ -1042,10 +1050,13 @@ class AntColony:
 
     def generate_all_paths(self):
         """
-        Generate one path for each ant.
+        Generate all paths using the ant colony optimization algorithm.
+        Specifically, each ant will generate its own path starting from a random node.
 
-        Returns:
-        - A list of tuples (path, distance), one per ant
+        Returns
+        -------
+        list
+            A list of tuples, one per ant, where each tuple holds a path and its total distance.
         """
         return [self.generate_ant_path() for _ in range(self.n_ants)]
 
@@ -1242,6 +1253,71 @@ Maintenant que l’algorithme de colonie de fourmis est implémenté, cette part
 - La synchronisation est assurée via `threading.Event`
 - Les mises à jour UI se font avec `page.run_task()`
 
+::::{admonition} Voir aussi : `threading.Event`
+:class: dropdown note
+
+Un `Event` est un drapeau partagé entre threads: il est baissé à sa création, un thread le lève, un autre le consulte.
+
+- `set()` lève le drapeau
+- `clear()` le baisse
+- `is_set()` indique s'il est levé
+
+```python
+import threading
+import time
+
+stop_event = threading.Event()
+
+def work():
+    while not stop_event.is_set():
+        print("working...")
+        time.sleep(0.5)
+    print("stopped")
+
+thread = threading.Thread(target=work)
+thread.start()
+time.sleep(2)      # the main program does something else
+stop_event.set()   # ask the thread to stop
+thread.join()      # wait until it is done
+```
+
+Pour en savoir plus: [les objets Event dans la documentation Python](https://docs.python.org/fr/3/library/threading.html#event-objects)
+::::
+
+::::{admonition} Voir aussi : `page.run_task()`
+:class: dropdown note
+
+L’interface est gérée par le thread principal: depuis un autre thread, il ne faut pas appeler `page.update()` directement. On demande plutôt au thread principal de le faire, avec `page.run_task()`:
+
+- on lui passe une fonction déclarée avec `async def`
+- on passe la fonction elle-même, sans l'appeler: `page.run_task(refresh)` et non `page.run_task(refresh())`
+
+```python
+import threading
+import time
+
+import flet as ft
+
+def main(page: ft.Page):
+    status = ft.Text("Working...")
+
+    async def refresh():
+        page.update()
+
+    def work():
+        time.sleep(2)            # a long computation
+        status.value = "Done!"
+        page.run_task(refresh)   # ask the main thread to update the page
+
+    page.add(status)
+    threading.Thread(target=work).start()
+
+ft.run(main)
+```
+
+Pour en savoir plus, dans la documentation Flet: [les tâches de fond](https://flet.dev/docs/cookbook/async-apps/#background-tasks) et [les threads](https://flet.dev/docs/cookbook/async-apps/#threading)
+::::
+
 ---
 
 ### Étape 6.1 — Imports nécessaires
@@ -1265,7 +1341,7 @@ Stocker l’état de l’algorithme afin qu’il puisse être:
 - modifié par le thread de calcul
 
 À retenir:
-Ces variables sont définies dans main() juste après nodes = [] et modifiées via nonlocal dans les fonctions internes.
+Ces variables sont définies dans `main()` juste après `nodes = []` et modifiées via `nonlocal` dans les fonctions internes.
 
 ```python
 distances = []
@@ -1279,10 +1355,10 @@ stop_event = threading.Event()
 ### Étape 6.3 — Champs de paramètres supplémentaires
 
 On veut que l’utilisateur puisse modifier les paramètres de l’algorithme depuis l’interface.
-s
+
 À retenir:
 
-- TextField est un composant contrôlé: on lit sa valeur via .value
+- `TextField` est un composant contrôlé: on lit sa valeur via `.value`
 - Les valeurs sont toujours des chaînes de caractères → conversion nécessaire
 
 ```python
@@ -1302,8 +1378,8 @@ Afficher en temps réel:
 
 À retenir:
 
-- Modifier un texte se fait via text.value
-- L’affichage est mis à jour avec page.update()
+- Modifier un texte se fait via `text.value`
+- L’affichage est mis à jour avec `page.update()`
 
 Ajoutez après status_text:
 
@@ -1356,13 +1432,14 @@ def generate_nodes():
 
 ### Étape 6.6 — Affichage des arêtes sur le graphique
 
-Ici on dessine une arête entre deux nœuds.
-On fait une fonction générale pour pouvoir l'utiliser soi pour voir les le graphes en entiers soi pour tracer des chemins avec une autres couleurs.
+Ici on dessine une arête entre deux nœuds. On fait une fonction générale pour
+pouvoir l'utiliser, soit pour voir les le graphes en entiers, soit pour tracer
+des chemins avec une autres couleurs.
 
 À retenir:
 
-- Flet n’a pas de composant Line donc, on simule une ligne avec un Container très fin + rotation
-- atan2(dy, dx) calcule automatiquement le bon angle
+- Flet n’a pas de composant `Line` donc, on simule une ligne avec un Container très fin + rotation
+- `atan2(dy, dx)` calcule automatiquement le bon angle
 
 ```python
 def create_line(x1, y1, x2, y2, color, thickness):
@@ -1379,7 +1456,7 @@ def create_line(x1, y1, x2, y2, color, thickness):
         top=y1 - thickness / 2,
         rotate=ft.Rotate(
             angle=angle,
-            alignment=ft.alignment.Alignment(-1, 0)
+            alignment=ft.Alignment.CENTER_LEFT
         )
     )
 ```

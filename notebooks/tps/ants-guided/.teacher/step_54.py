@@ -72,10 +72,13 @@ class AntColony:
 
     def generate_all_paths(self):
         """
-        Generate one path for each ant.
+        Generate all paths using the ant colony optimization algorithm.
+        Specifically, each ant will generate its own path starting from a random node.
 
-        Returns:
-        - A list of tuples (path, distance), one per ant
+        Returns
+        -------
+        list
+            A list of tuples, one per ant, where each tuple holds a path and its total distance.
         """
         return [self.generate_ant_path() for _ in range(self.n_ants)]
 
