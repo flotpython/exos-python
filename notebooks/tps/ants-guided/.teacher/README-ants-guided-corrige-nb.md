@@ -423,7 +423,7 @@ if __name__ == "__main__":
 **Rappel mathématique:** La distance euclidienne entre deux points (x₁, y₁) et (x₂, y₂) est:
 
 ```math
-distance = √((x₂ - x₁)² + (y₂ - y₁)²)
+distance = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}
 ```
 
 **Travail demandé:**
