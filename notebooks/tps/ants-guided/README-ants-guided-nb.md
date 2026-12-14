@@ -117,6 +117,14 @@ if __name__ == "__main__":
 ```
 ::::
 
+::::{admonition} Capture d'écran
+:class: dropdown caution
+
+```{image} ./media/step-2.1.png
+:height: 300px
+```
+::::
+
 **Test:**
 
 ```bash
@@ -203,6 +211,14 @@ def main(page: ft.Page):
 
 if __name__ == "__main__":
     ft.run(main)
+```
+::::
+
+::::{admonition} Capture d'écran
+:class: dropdown caution
+
+```{image} ./media/step-2.2.png
+:height: 300px
 ```
 ::::
 
@@ -386,6 +402,14 @@ if __name__ == "__main__":
 ```
 ::::
 
+::::{admonition} Capture d'écran
+:class: dropdown caution
+
+```{image} ./media/step-3.1.png
+:height: 300px
+```
+::::
+
 **Testez**: cliquez sur "Generate Graph" pour voir apparaître des points verts numérotés à des positions différentes!
 
 ---
@@ -480,6 +504,14 @@ def generate_nodes():
     print(f"Distance between nodes 0 and 1: {distances[0][1]:.2f}")
 
     draw_graph()
+```
+::::
+
+::::{admonition} Capture d'écran
+:class: dropdown caution
+
+```{image} ./media/step-4.1.png
+:width: 500px
 ```
 ::::
 
@@ -620,7 +652,6 @@ pheromone[i][j] *= decay
 
 - conserve le meilleur chemin trouvé et sa distance
 
-Remarque: la structure proposée ci-dessous et la correction doivent être harmonisées. La correction utilise les mêmes noms de méthodes et paramètres que la classe présentée.
 ::::{admonition} Indications sur la structure
 :class: dropdown tip
 
@@ -754,6 +785,16 @@ class AntColony:
         """
         pass
 
+    def evaporate_pheromones(self):
+        """
+        Evaporate the pheromones according to the decay rate.
+
+        Returns
+        -------
+        None
+        """
+        pass
+
 if __name__ == "__main__":
     distances = [
         [0, 2, 9, 10],
@@ -873,6 +914,15 @@ class AntColony:
 
         return (path, self.compute_path_distance(path))
 
+    def generate_all_paths(self):
+        """
+        Generate one path for each ant.
+
+        Returns:
+        - A list of tuples (path, distance), one per ant
+        """
+        return [self.generate_ant_path() for _ in range(self.n_ants)]
+
     def compute_move_probabilities(self, path):
         """
         Compute the probabilities of moving to each city.
@@ -960,9 +1010,7 @@ class AntColony:
         - A tuple (best_path, best_distance) for this iteration
         """
         # Generate the paths for all the ants
-        all_paths = []
-        for _ in range(self.n_ants):
-            all_paths.append(self.generate_ant_path())
+        all_paths = self.generate_all_paths()
 
         # Find the best path of this iteration
         best_iteration = min(all_paths, key=lambda x: x[1])
@@ -1039,6 +1087,14 @@ if __name__ == "__main__":
 ```
 ::::
 
+::::{admonition} Capture d'écran
+:class: dropdown caution
+
+```{image} ./media/step-5.8.png
+:width: 500px
+```
+::::
+
 ---
 
 ## Partie 6 – Relier l’algorithme à l’interface Flet
@@ -1073,7 +1129,6 @@ import threading
 import time
 
 import flet as ft
-from ant_colony import AntColony
 ```
 
 ### Étape 6.2 — Variables globales de l’algorithme
@@ -1386,8 +1441,10 @@ Cette fonction:
                 running = False
                 start_btn.disabled = False
                 stop_btn.disabled = True
-                status_text.value = "Done"
-                status_text.color = "green"
+                # Keep "Stopped" or "Ready" if the run was interrupted
+                if not stop_event.is_set():
+                    status_text.value = "Done"
+                    status_text.color = "green"
                 page.update()
             page.run_task(finalize)
         threading.Thread(target=run_ants, daemon=True).start()
@@ -1444,8 +1501,10 @@ Cette fonction:
                 start_btn.disabled = False
                 stop_btn.disabled = True
                 # Update the status text
-                status_text.value = "Done"
-                status_text.color = "green"
+                # Keep "Stopped" or "Ready" if the run was interrupted
+                if not stop_event.is_set():
+                    status_text.value = "Done"
+                    status_text.color = "green"
 
                 page.update()
 
@@ -1453,6 +1512,14 @@ Cette fonction:
 
         # Run in a thread so the UI is not blocked
         threading.Thread(target=run_ants, daemon=True).start()
+```
+::::
+
+::::{admonition} Capture d'écran
+:class: dropdown caution
+
+```{image} ./media/step-6.9.png
+:height: 300px
 ```
 ::::
 
@@ -1544,6 +1611,14 @@ Permet:
 ```
 ::::
 
+::::{admonition} Capture d'écran
+:class: dropdown caution
+
+```{image} ./media/step-6.10.png
+:height: 300px
+```
+::::
+
 ### Étape 6.11 — Assembler l’interface
 
 Il reste à créer les boutons, puis à placer tous les éléments dans la page.
@@ -1602,10 +1677,28 @@ generate_nodes()
 ```
 ::::
 
+::::{admonition} Capture d'écran
+:class: dropdown caution
+
+```{image} ./media/step-6.11.png
+:height: 300px
+```
+::::
+
 **Test:** cliquez sur "Start". Le meilleur chemin apparaît en rouge et évolue au fil des itérations.
 
 ---
 
+::::{admonition} Pour les rapides
+:class: dropdown note
+
+Pour séparer l’interface de la logique de calcul, vous pouvez déplacer la classe `AntColony` dans un fichier `ant_colony.py`, avec les imports dont elle a besoin (`random`, `time`, `threading`), puis l’importer depuis votre programme principal:
+
+```python
+from ant_colony import AntColony
+```
+::::
+
 ### Étape 6.12 — Construire et distribuer l’application avec Flet (à réaliser si le temps le permet ou en autonomie)
 
-Vous disposez maintenant de scripts Python séparant l’interface et la logique de calcul. Vous pouvez poursuivre le travail en préparant une version distribuable de l’application.
+Vous disposez maintenant d’une application complète. Vous pouvez poursuivre le travail en préparant une version distribuable de l’application.
