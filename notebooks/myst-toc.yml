@@ -74,6 +74,7 @@ project:
       - pattern: tps/pagerank-thrones/README*-nb.md
       - pattern: tps/puzzle8/README-*-nb.md
       - file: tps/ants/README-ants-nb.md
+      - file: tps/ants-guided/README-ants-guided-nb.md
 
     - title: TPs avancés
       children:
