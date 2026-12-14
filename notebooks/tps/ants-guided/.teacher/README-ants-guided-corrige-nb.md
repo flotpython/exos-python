@@ -65,13 +65,19 @@ Les fourmis déposent des phéromones sur les chemins qu’elles empruntent. Les
 
 **Travail demandé:**
 
-1. Créez un fichier `ant_app.py`
+1. Créez un fichier `app.py`
 2. Importez Flet: `import flet as ft`
 3. Créez une fonction `main(page: ft.Page)` qui prend une page en paramètre
 4. Configurez le titre de la page, le thème clair et un padding de 20
 5. Ajoutez un titre "Algorithm Visualization" et un bouton "Click me"
 6. Utilisez `page.add()` avec un `ft.Column()` pour organiser les éléments
 7. À la fin du fichier, lancez l'application avec `ft.run(main)`
+
+::::{admonition} Voir aussi
+:class: note
+
+[la doc d'introduction à flet](https://flet.dev/docs/getting-started/create-flet-app) et aussi [comment lancer une appli flet](https://flet.dev/docs/getting-started/running-app)
+::::
 
 ::::{admonition} Indications
 :class: dropdown tip
@@ -114,7 +120,12 @@ if __name__ == "__main__":
 **Test:**
 
 ```bash
-python ant_app.py
+# works, but without hot reload
+# i.e. you need to restart if you change the code later on
+python app.py
+
+# better, with hot reload
+flet run
 ```
 
 Une fenêtre contenant le titre et le bouton doit s’afficher.
@@ -1020,7 +1031,7 @@ if __name__ == "__main__":
             print(f"Iteration {iteration}: best path = {path}, distance = {distance}")
             print("Pheromone matrix:")
             for row in pheromones:
-                print(row)  
+                print(row)
 
     # Run the algorithm
     colony.run(update_callback, stop_event)
