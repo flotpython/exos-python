@@ -530,7 +530,7 @@ L'algorithme utilise deux facteurs pour choisir le prochain nœud:
 - **Phéromones**  (α = alpha): l'historique des bons chemins
 - **Heuristique** (β = beta): préférence pour les nœuds proches
 
-**Probabilité** $= (phéromone^α) × (1/distance)^β$
+**Probabilité** $= \frac{\text{phéromone}^{\alpha}}{\text{distance}^{\beta}}$
 
 **Travail demandé:**
 
@@ -538,7 +538,21 @@ Créez une classe `AntColony` au début de votre fichier (après les imports) av
 
 ### Étape 5.1 — `__init__()`
 
-`def __init__(self, distances, n_ants, n_best, n_iterations, decay, alpha=1, beta=2)`
+```python
+def __init__(self, distances, n_ants, n_best, n_iterations, decay, alpha=1, beta=2):
+    """
+    Initialize the ant colony.
+
+    Parameters:
+    - distances: matrix of distances between cities, e.g. distances[i][j] is the distance between city i and city j
+    - n_ants: number of ants per iteration
+    - n_best: number of best paths that deposit pheromones
+    - n_iterations: number of iterations of the algorithm
+    - decay: pheromone evaporation rate (between 0 and 1)
+    - alpha: weight of the pheromones (α)
+    - beta: weight of the heuristic (β)
+    """
+```
 
 - Stocke l’ensemble des paramètres de l’algorithme
 - Initialise:
@@ -558,7 +572,22 @@ Créez une classe `AntColony` au début de votre fichier (après les imports) av
 
 ### 5.2 — `compute_path_distance()`
 
-`def compute_path_distance(self, path)`
+```python
+def compute_path_distance(self, path):
+    """
+    Compute the total distance of a path.
+
+    Parameters
+    ----------
+    path: list
+        A list of indices representing a path.
+
+    Returns
+    -------
+    float
+        The total distance of the path.
+    """
+```
 
 - Prend en entrée un chemin (liste d’indices de villes)
 - Calcule la somme des distances entre chaque paire de villes consécutives
@@ -569,7 +598,17 @@ Créez une classe `AntColony` au début de votre fichier (après les imports) av
 
 ### 5.3 — `generate_all_paths()`
 
-`def generate_all_paths(self)`
+```python
+def generate_all_paths(self):
+    """
+    Generate all paths using the ant colony optimization algorithm.
+
+    Returns
+    -------
+    list
+        A list of tuples, where each tuple holds a path and its total distance.
+    """
+```
 
 - Génère un chemin pour chaque fourmi:
   - chaque fourmi construit son chemin pas à pas
@@ -598,7 +637,22 @@ Détail de la logique interne
 
 ### 5.4 — `compute_move_probabilities()`
 
-`def compute_move_probabilities(self, path)`
+```python
+def compute_move_probabilities(self, path):
+    """
+    Compute the probability of moving to each city, given the current path.
+
+    Parameters
+    ----------
+    path: list
+        A list of indices representing a path.
+
+    Returns
+    -------
+    list
+        A list of probabilities, one for moving to each city given the current path.
+    """
+```
 
 - Se base sur la dernière ville du chemin
 - Pour chaque ville:
@@ -606,7 +660,7 @@ Détail de la logique interne
   - probabilité = `0` si la ville est déjà visitée
   - sinon:
 
-    $(\text{phéromone}^{\alpha}) \times \left(\frac{1}{\text{distance}}\right)^{\beta}$
+    $\frac{\text{phéromone}^{\alpha}}{\text{distance}^{\beta}}$
 
 - Normalise les probabilités (division par la somme totale)
 - Retourne la liste des probabilités
@@ -615,7 +669,22 @@ Détail de la logique interne
 
 ### 5.5 — `choose_next_city()`
 
-`def choose_next_city(self, probabilities)`
+```python
+def choose_next_city(self, probabilities):
+    """
+    Choose the next city according to the given probabilities.
+
+    Parameters
+    ----------
+    probabilities: list
+        A list of probabilities, one for moving to each city.
+
+    Returns
+    -------
+    int
+        The index of the city chosen as the next city.
+    """
+```
 
 - Effectue un tirage aléatoire pondéré
 - Sélectionne une ville en fonction des probabilités calculées
@@ -625,7 +694,21 @@ Détail de la logique interne
 
 ### 5.6 — `deposit_pheromones()`
 
-`def deposit_pheromones(self, all_paths)`
+```python
+def deposit_pheromones(self, all_paths):
+    """
+    Deposit pheromones on the best paths.
+
+    Parameters
+    ----------
+    all_paths: list
+        A list of tuples, where each tuple holds a path and its total distance.
+
+    Returns
+    -------
+    None
+    """
+```
 
 - Trie les chemins par distance croissante
 - Sélectionne les `n_best` chemins
@@ -640,7 +723,16 @@ Détail de la logique interne
 
 ### 5.7 — `evaporate_pheromones()`
 
-`def evaporate_pheromones(self)`
+```python
+def evaporate_pheromones(self):
+    """
+    Evaporate the pheromones according to the decay rate.
+
+    Returns
+    -------
+    None
+    """
+```
 
 - Applique l’évaporation sur toute la matrice:
 
@@ -652,7 +744,25 @@ pheromone[i][j] *= decay
 
 ### 5.8 — `run()`
 
-`def run(self, update_callback, stop_event)`
+```python
+def run(self, update_callback, stop_event):
+    """
+    Run the ant colony optimization algorithm.
+
+    Parameters
+    ----------
+    update_callback: callable
+        A callback function called after each iteration.
+        It must take three parameters: the current iteration,
+        a tuple (best_path, best_distance), and the pheromone matrix.
+    stop_event: threading.Event
+        An event to set in order to stop the algorithm.
+
+    Returns
+    -------
+    None
+    """
+```
 
 - Pour chaque itération:
 
@@ -738,7 +848,7 @@ class AntColony:
 
         Returns
         -------
-        int
+        float
             The total distance of the path.
         """
         pass
