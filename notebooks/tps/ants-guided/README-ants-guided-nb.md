@@ -536,7 +536,9 @@ L'algorithme utilise deux facteurs pour choisir le prochain nœud:
 
 Créez une classe `AntColony` au début de votre fichier (après les imports) avec:
 
-### Étape 5.1 — `__init__(self, distances, n_ants, n_best, n_iterations, decay, alpha=1, beta=2)`
+### Étape 5.1 — `__init__()`
+
+`def __init__(self, distances, n_ants, n_best, n_iterations, decay, alpha=1, beta=2)`
 
 - Stocke l’ensemble des paramètres de l’algorithme
 - Initialise:
@@ -554,7 +556,9 @@ Créez une classe `AntColony` au début de votre fichier (après les imports) av
 
 ---
 
-### Étape 5.2 — `compute_path_distance(self, path)`
+### 5.2 — `compute_path_distance()`
+
+`def compute_path_distance(self, path)`
 
 - Prend en entrée un chemin (liste d’indices de villes)
 - Calcule la somme des distances entre chaque paire de villes consécutives
@@ -563,7 +567,9 @@ Créez une classe `AntColony` au début de votre fichier (après les imports) av
 
 ---
 
-### Étape 5.3 — `generate_all_paths(self)`
+### 5.3 — `generate_all_paths()`
+
+`def generate_all_paths(self)`
 
 - Génère un chemin pour chaque fourmi:
   - chaque fourmi construit son chemin pas à pas
@@ -590,7 +596,9 @@ Détail de la logique interne
 
 ---
 
-### Étape 5.4 — `compute_move_probabilities(self, path)`
+### 5.4 — `compute_move_probabilities()`
+
+`def compute_move_probabilities(self, path)`
 
 - Se base sur la dernière ville du chemin
 - Pour chaque ville:
@@ -605,7 +613,9 @@ Détail de la logique interne
 
 ---
 
-### Étape 5.5 — `choose_next_city(self, probabilities)`
+### 5.5 — `choose_next_city()`
+
+`def choose_next_city(self, probabilities)`
 
 - Effectue un tirage aléatoire pondéré
 - Sélectionne une ville en fonction des probabilités calculées
@@ -613,7 +623,9 @@ Détail de la logique interne
 
 ---
 
-### Étape 5.6 — `deposit_pheromones(self, all_paths)`
+### 5.6 — `deposit_pheromones()`
+
+`def deposit_pheromones(self, all_paths)`
 
 - Trie les chemins par distance croissante
 - Sélectionne les `n_best` chemins
@@ -626,7 +638,9 @@ Détail de la logique interne
 
 ---
 
-### Étape 5.7 — `evaporate_pheromones(self)`
+### 5.7 — `evaporate_pheromones()`
+
+`def evaporate_pheromones(self)`
 
 - Applique l’évaporation sur toute la matrice:
 
@@ -636,7 +650,9 @@ pheromone[i][j] *= decay
 
 ---
 
-### Étape 5.8 — `run(self)`
+### 5.8 — `run()`
+
+`def run(self, update_callback, stop_event)`
 
 - Pour chaque itération:
 
