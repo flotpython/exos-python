@@ -65,7 +65,7 @@ Les fourmis déposent des phéromones sur les chemins qu’elles empruntent. Les
 
 **Travail demandé:**
 
-1. Créez un fichier `app.py`
+1. Créez un fichier `ant_app.py`
 2. Importez Flet: `import flet as ft`
 3. Créez une fonction `main(page: ft.Page)` qui prend une page en paramètre
 4. Configurez le titre de la page, le thème clair et un padding de 20
@@ -130,10 +130,10 @@ if __name__ == "__main__":
 ```bash
 # works, but without hot reload
 # i.e. you need to restart if you change the code later on
-python app.py
+python ant_app.py
 
 # better, with hot reload
-flet run
+flet run ant_app.py
 ```
 
 Une fenêtre contenant le titre et le bouton doit s’afficher.
